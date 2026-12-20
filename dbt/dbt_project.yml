@@ -1,0 +1,34 @@
+# dbt project: raw market/fundamental/news/macro JSON in Databricks -> clean staging tables -> marts.
+#
+# Layers (each folder under models/ gets its own schema in the `workspace` catalog):
+#   staging/      stg_<source>__<entity>  one model per raw table, JSON envelope unpacked into typed columns. Views.
+#   intermediate/ int_*                   joins and business rules (e.g. point-in-time fundamentals). Views.
+#   marts/        fct_* / dim_*           what BI tools read. Tables (computed once per build).
+#
+# Run from the Airflow containers:
+#   docker compose exec airflow-scheduler /opt/dbt-venv/bin/dbt build --project-dir /opt/airflow/dbt
+
+name: basis
+version: "1.0.0"
+profile: basis                   # the entry in profiles.yml to use
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+# Settings models read with var('name'). Override per run without editing files, e.g.
+#   dbt build --vars '{some_var: 5}'
+vars: {}
+
+models:
+  basis:
+    staging:
+      +schema: staging
+      +materialized: view        # cheap to rebuild; always reflects the latest raw load
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table       # queried often by BI tools, so store the result

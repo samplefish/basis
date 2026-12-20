@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_tiingo__daily_prices
+    description: >
+      Daily OHLCV bars, one row per ticker and trading day, from the Tiingo daily and history
+      raw tables. Where both have a row, the most recently extracted one wins.
+      Uniqueness of (ticker, price_date) is checked by tests/assert_tiingo_prices_unique.sql.
+    columns:
+      - name: ticker
+        data_tests: [not_null]
+      - name: price_date
+        data_tests: [not_null]
+      - name: close
+        description: Unadjusted close.
+        data_tests: [not_null]
+      - name: adj_close
+        description: Tiingo's split/dividend-adjusted close, as of extracted_at.
+      - name: split_factor
+        description: Split ratio effective on price_date; 1.0 on days without a split.
+      - name: extract_kind
+        description: Which raw table the row came from.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['daily', 'history']

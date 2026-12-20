@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: tiingo
+    description: Raw Tiingo end-of-day prices, one row per JSON file. Loaded by the tiingo_* Airflow DAGs.
+    database: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"   # Databricks catalog
+    schema: "{{ env_var('DATABRICKS_SCHEMA', 'raw') }}"
+    tables:
+      - name: tiingo_daily_prices
+        description: Daily DAG. Each file = one ticker's trailing window (default 7 days) ending on partition_date.
+      - name: tiingo_daily_prices_history
+        description: Manual history DAG. Each file = one ticker's full history from the requested start date.
