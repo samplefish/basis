@@ -5,7 +5,10 @@ models:
     description: >
       Daily OHLCV bars, one row per ticker and trading day, from the Tiingo daily and history
       raw tables. Where both have a row, the most recently extracted one wins.
-      Uniqueness of (ticker, price_date) is checked by tests/assert_tiingo_prices_unique.sql.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [ticker, price_date]
     columns:
       - name: ticker
         data_tests: [not_null]

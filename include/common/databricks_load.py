@@ -222,7 +222,7 @@ def load_statements(target: Target, table: RawTable, day: date, keys: list[str])
 )
 FILEFORMAT = JSON
 FILES = ({file_list})
--- multiLine: each file is one pretty-printed JSON document, not one object per line.
+-- multiLine: each file is one JSON document (possibly spanning lines), not one object per line.
 -- singleVariantColumn: put the whole document in the `data` VARIANT column instead of
 -- inferring a column per field, so a new field from the API can never break the load.
 FORMAT_OPTIONS ('multiLine' = 'true', 'singleVariantColumn' = 'data')

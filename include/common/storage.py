@@ -8,8 +8,8 @@ Key layout, the same for every source:
 For example:
 
     tiingo/daily_prices/date=2026-12-17/ticker=AAPL.json
-    sec/companyfacts/date=2026-12-17/cik=0000320193.json
-    sec/company_tickers/date=2026-12-17/all.json
+    sec/companyfacts/date=2026-12-19/cik=0000320193.json
+    sec/company_tickers/date=2026-12-19/company_tickers.json
     finnhub/company_news/date=2026-12-17/ticker=AAPL.json
     fred/observations/date=2026-12-17/series_id=DGS10.json
 
@@ -47,6 +47,11 @@ def entity_key(source: str, dataset: str, day: date, entity: str, value: str) ->
     return f"{partition_prefix(source, dataset, day)}{entity}={value}.json"
 
 
+def file_key(source: str, dataset: str, day: date, name: str) -> str:
+    """Key of a dataset's only file, for single-file datasets, e.g. sec/company_tickers/date=.../company_tickers.json."""
+    return f"{partition_prefix(source, dataset, day)}{name}.json"
+
+
 def manifest_key(source: str, dataset: str, day: date) -> str:
     return f"{partition_prefix(source, dataset, day)}_manifest.json"
 
@@ -74,7 +79,10 @@ class Storage(Protocol):
 
 
 def _dumps(obj: Any) -> bytes:
-    return json.dumps(obj, indent=2, ensure_ascii=False).encode("utf-8")
+    # Compact (no indent): pretty-printing doubled the size of SEC companyfacts files (3.9 -> 7.8 MB
+    # for AAPL), and every byte is stored twice (S3 + volume). To read one, open it in an editor
+    # and format it, or: python -m json.tool <file>
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
 class LocalStorage:

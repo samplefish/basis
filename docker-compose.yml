@@ -91,13 +91,18 @@ services:
     #   a day that is halfway through being reloaded (see dags/dbt_build.py).
     #   tiingo_api, 1 slot: one Tiingo request at a time across all DAGs, which together with the
     #   client's pacing keeps us under the free tier's 50 requests/hour (see include/tiingo/client.py).
+    #   sec_api, 4 slots: with the client's 1s pacing, at most ~4 SEC requests/second (see include/sec/client.py).
+    #   fred_api, finnhub_api, 1 slot each: same idea, for FRED (~120/min) and Finnhub (60/min).
     command:
       - bash
       - -c
       - >-
         airflow db migrate &&
         airflow pools set databricks_raw 1 "Raw-table loads and dbt build take turns" &&
-        airflow pools set tiingo_api 1 "One paced Tiingo request at a time (free tier: 50/hour)"
+        airflow pools set tiingo_api 1 "One paced Tiingo request at a time (free tier: 50/hour)" &&
+        airflow pools set sec_api 4 "At most 4 paced SEC requests at once (SEC limit: 10/second)" &&
+        airflow pools set fred_api 1 "One paced FRED request at a time (limit: ~120/minute)" &&
+        airflow pools set finnhub_api 1 "One paced Finnhub request at a time (free tier: 60/minute)"
     restart: "no"
 
   # Web UI + REST API + the execution API that running tasks report to.
