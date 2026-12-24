@@ -24,7 +24,7 @@ from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import dag
 from airflow.timetables.assets import AssetTriggeredTimetable
 
-from include.assets import ANY_RAW_TABLES
+from include.assets import ANY_RAW_TABLES, DBT_MARTS
 
 
 @dag(
@@ -47,12 +47,17 @@ def dbt_build():
         # `build` runs models and tests in dependency order and stops downstream models when a
         # test fails, so a bad staging table never feeds the marts.
         # A non-zero exit code (any error or failed test) fails the task.
-        bash_command="/opt/dbt-venv/bin/dbt build --project-dir $DBT_PROJECT_DIR --profiles-dir $DBT_PROFILES_DIR",
+        # --no-partial-parse: re-read every file each build. dbt's parse cache (target/partial_parse.msgpack)
+        # went stale once after models were added through the bind mount, and every test on the new
+        # models failed with "unable to infer all dependencies". A full parse takes seconds here.
+        bash_command="/opt/dbt-venv/bin/dbt build --no-partial-parse --project-dir $DBT_PROJECT_DIR --profiles-dir $DBT_PROFILES_DIR",
         env={"DBT_USE_COLORS": "false"},  # plain text in the Airflow log instead of colour codes
         append_env=True,                  # keep the container's environment and add to it
         # Shares one slot with every raw DAG's COPY INTO task, so dbt never runs while a day
         # is halfway through being reloaded (delete-then-copy leaves a gap in between).
         pool="databricks_raw",
+        # A successful build (all tests passed) records a dbt_marts event, which starts publish_site.
+        outlets=[DBT_MARTS],
     )
 
 

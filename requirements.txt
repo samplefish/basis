@@ -7,3 +7,6 @@ apache-airflow-providers-databricks==7.26.0
 # Official Databricks Python client. Used for the Files API (uploading into a volume),
 # which the Airflow provider doesn't cover. It handles token and OAuth sign-in the same way.
 databricks-sdk==0.176.0
+# Service-account sign-in for the Firebase Hosting REST API (publish_site). Already in the
+# base image as an Airflow dependency; pinned here to the same version so it's explicit.
+google-auth==2.63.3

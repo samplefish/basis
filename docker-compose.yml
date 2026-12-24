@@ -49,6 +49,8 @@ x-airflow-common: &airflow-common
     # itself; it reads the DATABRICKS_* values from the environment.
     DBT_PROFILES_DIR: /opt/airflow/dbt
     DBT_PROJECT_DIR: /opt/airflow/dbt
+    SITE_DIR: /opt/airflow/site
+    FIREBASE_CREDENTIALS: /opt/airflow/secrets/firebase-service-account.json
   volumes:
     # Bind mounts: edit on Windows and the containers see the change at once. No rebuild needed.
     - ./dags:/opt/airflow/dags
@@ -56,6 +58,8 @@ x-airflow-common: &airflow-common
     - ./dbt:/opt/airflow/dbt
     - ./data:/opt/airflow/data
     - ./logs:/opt/airflow/logs
+    - ./site:/opt/airflow/site               # publish_site writes site/public/data, deploys site/dist
+    - ./secrets:/opt/airflow/secrets:ro      # key files (Firebase service account); gitignored
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on: &airflow-common-depends-on
     postgres:

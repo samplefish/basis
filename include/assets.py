@@ -19,3 +19,7 @@ FRED_RAW_TABLES = Asset(name="fred_raw_tables")        # macro series observatio
 # Consumed by the dbt_build DAG. `|` means "any of": a new load from any source triggers a build.
 # (`&` would mean "wait until all of them have updated since the last build".)
 ANY_RAW_TABLES = TIINGO_RAW_TABLES | SEC_RAW_TABLES | FINNHUB_RAW_TABLES | FRED_RAW_TABLES
+
+# Emitted by dbt_build after a successful build: the marts were rebuilt. Consumed by
+# publish_site, which exports them to the website.
+DBT_MARTS = Asset(name="dbt_marts")

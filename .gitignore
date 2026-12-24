@@ -1,5 +1,6 @@
 # Secrets
 .env
+secrets/
 
 # Local runtime state (created by docker compose)
 data/
@@ -24,3 +25,11 @@ dbt/logs/
 Thumbs.db
 
 CLAUDE.md
+# Site (Vite build output, exported data, Firebase CLI state)
+site/node_modules/
+site/dist/
+site/public/data/
+.firebase/
+firebase-debug.log
+
+site/tsconfig.tsbuildinfo
