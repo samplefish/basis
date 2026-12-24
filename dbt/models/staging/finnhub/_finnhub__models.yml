@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_finnhub__company_news
+    description: >
+      Company news articles from Finnhub, one row per watchlist ticker and article. The same
+      article_id can appear under several tickers.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [ticker, article_id]
+    columns:
+      - name: ticker
+        data_tests: [not_null]
+      - name: article_id
+        data_tests: [not_null]
+      - name: published_at
+        data_tests: [not_null]
+      - name: headline
+        data_tests: [not_null]

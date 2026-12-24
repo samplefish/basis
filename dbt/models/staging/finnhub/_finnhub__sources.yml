@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: finnhub
+    description: Raw Finnhub JSON, one row per file. Loaded daily by the finnhub_raw_to_s3 Airflow DAG.
+    database: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+    schema: "{{ env_var('DATABRICKS_SCHEMA', 'raw') }}"
+    tables:
+      - name: finnhub_company_news
+        description: Each file = one ticker's news articles for one day (partition_date).
