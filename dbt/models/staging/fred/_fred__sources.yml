@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: fred
+    description: Raw FRED API JSON, one row per file. Loaded by the fred_* Airflow DAGs.
+    database: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+    schema: "{{ env_var('DATABRICKS_SCHEMA', 'raw') }}"
+    tables:
+      - name: fred_observations
+        description: Daily DAG. Each file = one series' trailing window (default 400 days) ending on partition_date.
+      - name: fred_observations_history
+        description: Manual history DAG. Each file = one series' full history.
+      - name: fred_series
+        description: Daily DAG. Each file = one series' metadata (title, units, frequency, last_updated).

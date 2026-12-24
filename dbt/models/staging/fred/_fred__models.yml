@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_fred__observations
+    description: >
+      Macro series values, one row per series and observation date (latest vintage), from the FRED
+      daily and history raw tables. Dates FRED has no value for are dropped. Join to
+      stg_fred__series for units and frequency.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [series_id, observation_date]
+    columns:
+      - name: series_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_fred__series')
+                field: series_id
+      - name: observation_date
+        description: >
+          Start of the observation period: the day for daily series, the first of the month for
+          monthly ones (CPI for November = 2026-11-01), the quarter's first day for quarterly.
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]
+
+  - name: stg_fred__series
+    description: FRED series metadata, one row per series.
+    columns:
+      - name: series_id
+        data_tests: [not_null, unique]
+      - name: units
+        data_tests: [not_null]
+      - name: frequency
+        data_tests: [not_null]
