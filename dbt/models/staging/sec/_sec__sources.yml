@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: sec
+    description: Raw SEC EDGAR JSON, one row per file. Loaded weekly by the sec_raw_to_s3 Airflow DAG.
+    database: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+    schema: "{{ env_var('DATABRICKS_SCHEMA', 'raw') }}"
+    tables:
+      - name: sec_company_tickers
+        description: One row per snapshot of https://www.sec.gov/files/company_tickers.json (all SEC-listed tickers).
+      - name: sec_companyfacts
+        description: One row per company per snapshot; payload = that company's entire XBRL fact history.

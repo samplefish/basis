@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_sec__company_tickers
+    description: Ticker -> CIK -> company name from SEC's newest company_tickers.json snapshot.
+    columns:
+      - name: cik
+        description: 10-digit zero-padded CIK. Several tickers can share one (share classes).
+        data_tests: [not_null]
+      - name: ticker
+        data_tests:
+          - not_null
+          # Warn, don't fail: SEC's list is not guaranteed unique, and a rare duplicate shouldn't
+          # block every model downstream.
+          - unique:
+              config:
+                severity: warn
+
+  - name: stg_sec__companyfacts
+    description: >
+      Every XBRL value each watchlist company has filed, from its newest companyfacts snapshot.
+      One row per value per filing: the same period appears once per filing that reported it,
+      so filter on filed_date for point-in-time questions.
+    columns:
+      - name: cik
+        data_tests: [not_null]
+      - name: taxonomy
+        description: us-gaap, dei (cover-page data like shares outstanding), ifrs-full, ...
+        data_tests: [not_null]
+      - name: concept
+        description: XBRL concept name, e.g. Revenues, NetIncomeLoss, Assets.
+        data_tests: [not_null]
+      - name: unit
+        description: USD, shares, USD/shares, pure, ...
+        data_tests: [not_null]
+      - name: period_end
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]
+      - name: filed_date
+        description: When the filing that reported this value was filed. The point-in-time key.
+        data_tests: [not_null]
