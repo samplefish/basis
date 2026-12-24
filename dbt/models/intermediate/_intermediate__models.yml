@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_prices__daily_returns
+    description: >
+      Daily price and total returns per ticker, computed from raw close, split_factor and
+      dividend_cash, and chained into price_index / total_return_index (1.0 on the first day).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [ticker, price_date]
+    columns:
+      - name: total_return_index
+        data_tests: [not_null]

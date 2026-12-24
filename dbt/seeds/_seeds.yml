@@ -1,0 +1,17 @@
+version: 2
+
+seeds:
+  - name: watchlist
+    description: >
+      Display metadata for every ticker in include/universe.py (name, sector, stock vs ETF).
+      Keep the two in sync: universe.py decides what gets fetched, this file decides how the
+      marts and the site label it. A dbt seed is a small CSV that `dbt build` loads as a table.
+    columns:
+      - name: ticker
+        data_tests: [unique, not_null]
+      - name: asset_type
+        description: "stock: ranked by the signal model. etf: benchmark/context only."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['stock', 'etf']

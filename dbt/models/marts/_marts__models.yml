@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: dim_ticker
+    description: Watchlist tickers with display name, sector, asset type and SEC CIK.
+    columns:
+      - name: ticker
+        data_tests: [unique, not_null]
+
+  - name: fct_daily_metrics
+    description: >
+      Per ticker per trading day: trailing total returns (5/21/63/252 days), excess over SPY,
+      52-week high/low and 200-day average on the split-adjusted price index, volume vs its
+      50-day average, and 21-day annualized volatility.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [ticker, price_date]
+
+  - name: fct_signals
+    description: >
+      One momentum + trend call per stock per trading day (bullish / bearish / neutral), with
+      its forward total return vs SPY over var('signal_horizon_days') trading days once known.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [ticker, signal_date]
+    columns:
+      - name: signal
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['bullish', 'bearish', 'neutral']
+      - name: sample
+        description: backtest (before var signal_live_since) or live.
+
+  - name: fct_signal_scoreboard
+    description: Hit rate and excess return of weekly calls, per sample, year and signal, vs a base rate.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [sample, period, signal]
+
+  - name: fct_news_daily
+    description: Finnhub article count per ticker per UTC day (zero-filled) with the prior 30-day average.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [ticker, news_date]
+
+  - name: fct_fundamentals_quarterly
+    description: >
+      Quarterly revenue and net income per company from SEC XBRL (latest filed value per
+      period; Q4 derived from the annual figure), labelled by calendar quarter, with YoY growth.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [ticker, calendar_quarter]
+
+  - name: fct_macro_observations
+    description: FRED observations with series title/units, YoY change for monthly and quarterly series, and a flag for publishable (public-domain) series.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [series_id, observation_date]
+
+  - name: fct_findings
+    description: Rule-based headline statements about the latest data, for the site's front page.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: headline
+        data_tests: [not_null]

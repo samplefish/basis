@@ -14,12 +14,20 @@ profile: basis                   # the entry in profiles.yml to use
 
 model-paths: ["models"]
 macro-paths: ["macros"]
+seed-paths: ["seeds"]
 test-paths: ["tests"]
 clean-targets: ["target", "dbt_packages"]
 
 # Settings models read with var('name'). Override per run without editing files, e.g.
 #   dbt build --vars '{some_var: 5}'
-vars: {}
+vars:
+  # Signals dated on or after this day count as "live" on the scoreboard: the model was fixed
+  # before those prices existed, so they are true out-of-sample calls. Everything earlier is a
+  # backtest (the rules were written knowing that history). If you ever change the signal
+  # rules, move this to the day of the change: calls before it were made with hindsight.
+  signal_live_since: "2026-12-23"
+  # Forward window the signal is scored on, in trading days (~1 month).
+  signal_horizon_days: 20
 
 models:
   basis:
@@ -32,3 +40,7 @@ models:
     marts:
       +schema: marts
       +materialized: table       # queried often by BI tools, so store the result
+
+seeds:
+  basis:
+    +schema: staging             # reference data sits next to the staging views

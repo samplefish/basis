@@ -1,0 +1,35 @@
+ticker,name,sector,asset_type
+SPY,SPDR S&P 500 ETF,Broad market,etf
+QQQ,Invesco QQQ (Nasdaq-100),Broad market,etf
+IWM,iShares Russell 2000 ETF,Broad market,etf
+TLT,iShares 20+ Year Treasury Bond ETF,Rates,etf
+HYG,iShares High Yield Corporate Bond ETF,Credit,etf
+GLD,SPDR Gold Shares,Commodities,etf
+AAPL,Apple,Technology,stock
+MSFT,Microsoft,Technology,stock
+NVDA,NVIDIA,Technology,stock
+GOOGL,Alphabet,Communication,stock
+AMZN,Amazon,Consumer discretionary,stock
+META,Meta Platforms,Communication,stock
+AVGO,Broadcom,Technology,stock
+JPM,JPMorgan Chase,Financials,stock
+BAC,Bank of America,Financials,stock
+GS,Goldman Sachs,Financials,stock
+BRK-B,Berkshire Hathaway,Financials,stock
+V,Visa,Financials,stock
+UNH,UnitedHealth Group,Health care,stock
+JNJ,Johnson & Johnson,Health care,stock
+LLY,Eli Lilly,Health care,stock
+PFE,Pfizer,Health care,stock
+WMT,Walmart,Consumer staples,stock
+COST,Costco,Consumer staples,stock
+PG,Procter & Gamble,Consumer staples,stock
+KO,Coca-Cola,Consumer staples,stock
+MCD,McDonald's,Consumer discretionary,stock
+HD,Home Depot,Consumer discretionary,stock
+CAT,Caterpillar,Industrials,stock
+GE,GE Aerospace,Industrials,stock
+XOM,Exxon Mobil,Energy,stock
+CVX,Chevron,Energy,stock
+LIN,Linde,Materials,stock
+NEE,NextEra Energy,Utilities,stock
